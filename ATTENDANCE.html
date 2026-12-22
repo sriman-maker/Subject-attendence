@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT Masab Tank - CSE Class Attendance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #263D60;
+      --dark: #1E2D45;
+      --secondary: #526B8A;
+      --light: #E8EEF5;
+      --bg: #F2F5F9;
+      --card: #FFFFFF;
+      --border: #DCE3EB;
+      --text-primary: #263244;
+      --text-secondary: #748094;
+
+      --maroon: #6E1D2B;
+      --maroon-dark: #4E121D;
+      --maroon-soft: #F7ECEE;
+      --maroon-border: #DFC2C8;
+
+      --shadow: 0 2px 6px rgba(30, 45, 69, 0.05), 0 6px 18px rgba(30, 45, 69, 0.06);
+      --ease: ease-in-out;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    input, button {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* ---------- App Shell ---------- */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-content {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ---------- Sidebar & Mobile Drawer ---------- */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 40;
+      display: none;
+    }
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 256px;
+      background: var(--dark);
+      color: #FFFFFF;
+      border-right: 1px solid var(--primary);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(-100%);
+      transition: transform 240ms var(--ease);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-brand {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(232, 238, 245, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sidebar-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .close-btn {
+      background: transparent;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-college {
+      padding: 10px 16px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--light);
+      border-bottom: 1px solid rgba(232, 238, 245, 0.1);
+    }
+    .sidebar-college strong {
+      display: block;
+      color: #FFFFFF;
+      font-size: 11.5px;
+    }
+
+    .nav-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--light);
+      text-decoration: none;
+      transition: background-color 200ms var(--ease), color 200ms var(--ease);
+    }
+    .nav-item:hover {
+      background: rgba(232, 238, 245, 0.1);
+      color: #FFFFFF;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-left: 3px solid var(--maroon-border);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid rgba(232, 238, 245, 0.14);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+      color: #FFFFFF;
+    }
+    .brand-title span {
+      color: var(--light);
+      font-weight: 600;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--light);
+      opacity: 0.85;
+      margin: 2px 0 0;
+    }
+
+    /* ---------- Mobile Header & Desktop Topbar ---------- */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--dark);
+      color: #FFFFFF;
+      border-bottom: 2px solid var(--maroon);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(30, 45, 69, 0.14);
+    }
+    .mobile-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .topbar-desktop {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        flex-direction: row;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        transform: none;
+        flex-shrink: 0;
+      }
+      .sidebar-backdrop,
+      .mobile-header,
+      .close-btn {
+        display: none !important;
+      }
+      .topbar-desktop {
+        position: sticky;
+        top: 0;
+        z-index: 25;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .main-content {
+        padding: 24px;
+        gap: 20px;
+      }
+    }
+
+    /* ---------- Cards & Typography ---------- */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .section-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field {
+      width: 100%;
+      background: var(--card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--light);
+    }
+
+    .session-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .session-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .session-row-2 {
+        grid-template-columns: 1.6fr 1fr;
+      }
+    }
+
+    .time-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ---------- Shift Selectors ---------- */
+    .shift-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sem-opt {
+      position: relative;
+      display: block;
+    }
+    .sem-opt input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sem-opt span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px;
+      background: var(--card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sem-opt span::before {
+      content: '';
+      flex: none;
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--secondary);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .sem-opt input:checked + span {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .sem-opt input:checked + span::before {
+      content: '✓';
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: var(--primary);
+    }
+
+    .sh-txt {
+      font-style: normal;
+      text-align: left;
+      line-height: 1.2;
+    }
+    .sh-txt small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* ---------- Period & Timetable ---------- */
+    .period-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .period-badge .p-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .period-badge .p-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .period-badge.live {
+      background: var(--light);
+      border-color: var(--primary);
+    }
+    .period-badge.break {
+      background: var(--maroon-soft);
+      border-color: var(--maroon-border);
+    }
+    .period-badge.break .p-name {
+      color: var(--maroon);
+    }
+    .period-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .period-badge.break .period-status-pill {
+      color: var(--maroon);
+      border-color: var(--maroon-border);
+    }
+
+    .tt-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .tt-row {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+    .tt-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .tt-chip .n {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tt-chip .t {
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .tt-chip.break {
+      background: var(--maroon-soft);
+      border-color: var(--maroon-border);
+    }
+    .tt-chip.break .n {
+      color: var(--maroon);
+    }
+    .tt-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .tt-chip.active .n,
+    .tt-chip.active .t {
+      color: #FFFFFF;
+    }
+    .tt-chip.break.active {
+      background: var(--maroon);
+      border-color: var(--maroon);
+    }
+
+    .date-line {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+    .date-line strong {
+      color: var(--text-primary);
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-header {
+      background: #FFFFFF;
+      color: var(--dark);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 1px solid var(--primary);
+    }
+    .btn-maroon {
+      background: var(--maroon);
+      color: #FFFFFF;
+      border: 1px solid var(--maroon);
+    }
+
+    /* ---------- Stats Grid ---------- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat {
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .stat .label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .stat .value {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 2px 0 0;
+    }
+    .stat.total .value   { color: var(--dark); }
+    .stat.present        { background: var(--light); border-color: #CBD5E1; }
+    .stat.present .value { color: var(--primary); }
+    .stat.absent         { background: var(--maroon-soft); border-color: var(--maroon-border); }
+    .stat.absent .value  { color: var(--maroon); }
+    .stat.blocked        { background: var(--bg); }
+    .stat.blocked .value { color: var(--text-secondary); }
+
+    /* ---------- Overview Ring & Bars ---------- */
+    .ov-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) {
+      .ov-grid {
+        grid-template-columns: 160px 1fr;
+      }
+    }
+    .ring-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 0 auto;
+    }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      display: block;
+    }
+    .ring-bg { fill: none; stroke: var(--light); stroke-width: 11; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 326.73;
+      stroke-dashoffset: 326.73;
+      transition: stroke-dashoffset 320ms var(--ease);
+    }
+    .ring-txt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-txt b { font-size: 26px; font-weight: 800; line-height: 1; color: var(--dark); }
+    .ring-txt small {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 9px;
+      background: var(--light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      transition: width 320ms var(--ease);
+    }
+    .bar-fill.p-bar { background: var(--primary); }
+    .bar-fill.a-bar { background: var(--maroon); }
+    .bar-fill.d-bar { background: var(--text-secondary); }
+
+    /* ---------- Quick Actions & Roll Grid ---------- */
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+    .quick-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 8px 0 14px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .buttons-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+    @media (min-width: 768px) {
+      .buttons-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    .roll {
+      padding: 12px 0;
+      font-size: 15px;
+      line-height: 1;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .roll.absent {
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      border: 1px solid var(--maroon-border);
+    }
+    .roll.present {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 1px solid var(--primary);
+    }
+    .roll.blocked {
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px dashed var(--border);
+      cursor: not-allowed;
+    }
+
+    /* ===== REPORT PREVIEW ===== */
+    #report-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    #report-export-area {
+      width: 980px;
+      min-width: 980px;
+      background: var(--card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0 16px 16px;
+      overflow: hidden;
+    }
+
+    .rep-head {
+      display: grid;
+      grid-template-columns: 270px 1fr 270px;
+      align-items: center;
+      gap: 12px;
+      margin: 0 -16px 12px;
+      padding: 13px 18px;
+      background: var(--dark);
+      border-bottom: 3px solid var(--maroon);
+      color: #FFFFFF;
+    }
+    .rep-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rep-logo {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rep-brand {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--light);
+    }
+    .rep-college {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .rep-head-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 7px;
+    }
+    .rep-subject {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #FFFFFF;
+    }
+    .rep-center-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .rep-period-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 25px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--maroon);
+      border: 1px solid var(--maroon-border);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rep-time-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 25px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--primary);
+      border: 1px solid var(--secondary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rep-head-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+    }
+    .rep-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rep-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 25px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+    .rep-sem   { background: var(--primary); border: 1px solid var(--secondary); }
+    .rep-shift { background: transparent; border: 1px solid var(--secondary); color: var(--light); }
+    .rep-meta  {
+      font-size: 11.5px;
+      color: var(--light);
+      white-space: nowrap;
+    }
+
+    .rep-cols {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .rep-col-present { flex: 45; }
+    .rep-col-absent  { flex: 45; }
+    .rep-col-blocked { flex: 10; }
+
+    .rtable {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      color: var(--text-primary);
+      table-layout: fixed;
+    }
+    .rtable th, .rtable td {
+      border: 1px solid var(--border);
+      padding: 11px 2px;
+      text-align: center;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 21px;
+      line-height: 1.1;
+    }
+    .rtable th {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 4px;
+      color: #FFFFFF;
+    }
+    .th-present  { background: var(--primary); border-color: var(--primary); }
+    .th-absent   { background: var(--maroon); border-color: var(--maroon); }
+    .th-dropouts { background: var(--dark); border-color: var(--dark); }
+
+    .td-present { background: var(--light); color: var(--dark); }
+    .td-absent  { background: var(--maroon-soft); color: var(--maroon-dark); }
+    .td-blocked { background: var(--bg); color: var(--text-secondary); }
+    .td-empty   { background: var(--card); color: var(--border); }
+
+    .rep-footer-summary {
+      margin-top: 14px;
+      background: var(--dark);
+      border: 1px solid var(--primary);
+      border-top: 3px solid var(--maroon);
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: #FFFFFF;
+      display: grid;
+      grid-template-columns: 148px 1fr 270px;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .rep-big-ring-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rep-big-ring-wrap svg {
+      width: 124px;
+      height: 124px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+    .rep-big-ring-bg {
+      fill: none;
+      stroke: rgba(232, 238, 245, 0.18);
+      stroke-width: 9;
+    }
+    .rep-big-ring-fg {
+      fill: none;
+      stroke: #E07A8C;
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 320.44;
+      stroke-dashoffset: 320.44;
+      transition: stroke-dashoffset 320ms var(--ease);
+    }
+    .rep-big-ring-txt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .rep-big-ring-pct {
+      font-size: 25px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.05;
+    }
+    .rep-big-ring-sub {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--light);
+      margin-top: 4px;
+    }
+
+    .rep-summary-mid {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+    }
+    .rep-summary-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--light);
+    }
+    .rep-mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .rep-mini-card {
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(232, 238, 245, 0.14);
+    }
+    .rep-mini-card .m-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--light);
+    }
+    .rep-mini-card .m-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 3px;
+      line-height: 1.1;
+    }
+    .rep-mini-card.m-pres {
+      background: var(--primary);
+      border-color: var(--secondary);
+    }
+    .rep-mini-card.m-abs {
+      background: var(--maroon);
+      border-color: var(--maroon-border);
+    }
+
+    .rep-details-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(232, 238, 245, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--light);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .rep-details-row {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      align-items: baseline;
+      gap: 8px;
+      border-bottom: 1px solid rgba(232, 238, 245, 0.08);
+      padding-bottom: 4px;
+    }
+    .rep-details-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .rep-details-k {
+      font-weight: 600;
+      opacity: 0.82;
+      white-space: nowrap;
+    }
+    .rep-details-v {
+      font-weight: 700;
+      color: #FFFFFF;
+      text-align: right;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="app-sidebar" class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-left">
+            <div id="hdr-logo" class="logo-wrap"></div>
+            <div>
+              <div class="brand-title">GPT <span>PORTAL</span></div>
+              <p class="brand-sub">CSE Dept • Sem 4 (<span id="hdr-range">1 - 133</span>)</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleSidebar(false)" class="close-btn" aria-label="Close Menu">✕</button>
+        </div>
+
+        <div class="sidebar-college">
+          <strong>Government Polytechnic College</strong>
+          <span>Masab Tank, Hyderabad • Sem 4</span>
+        </div>
+
+        <nav class="nav-list" aria-label="Portal Navigation">
+          <a href="#sec-session" onclick="setActiveNav(this)" class="nav-item active">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Session &amp; Timetable
+          </a>
+          <a href="#sec-overview" onclick="setActiveNav(this)" class="nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+            Attendance Overview
+          </a>
+          <a href="#sec-register" onclick="setActiveNav(this)" class="nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Roll Call Grid
+          </a>
+          <a href="#sec-report" onclick="setActiveNav(this)" class="nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+            Report &amp; Export
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" onclick="downloadReportImage()" class="btn btn-header" style="width: 100%;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Image
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="mobile-header">
+        <div class="mobile-header-left">
+          <button type="button" onclick="toggleSidebar(true)" class="menu-btn" aria-label="Open Navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="brand-title">GPT <span>ATTENDANCE</span></div>
+            <p class="brand-sub">CSE • Sem 4 (<span id="mob-range">1 - 133</span>)</p>
+          </div>
+        </div>
+        <button type="button" onclick="downloadReportImage()" class="btn btn-header">
+          Download Image
+        </button>
+      </header>
+
+      <div class="topbar-desktop">
+        <div>
+          <h1 style="margin: 0; font-size: 14px; font-weight: 700; color: var(--dark);">CSE Class Attendance Register • Sem 4</h1>
+          <p style="margin: 2px 0 0; font-size: 12px; color: var(--text-secondary);">Government Polytechnic College, Masab Tank</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="top-shift-pill" style="font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; background: var(--light); color: var(--primary);">
+            Both Shifts (001 - 133)
+          </span>
+          <button type="button" onclick="downloadReportImage()" class="btn btn-primary">
+            Download Image
+          </button>
+        </div>
+      </div>
+
+      <main class="main-content">
+        <div id="sec-session" class="panel session-stack">
+          <div>
+            <span class="field-label">Pin Range / Shift (Select One)</span>
+            <div class="shift-group" id="shift-group">
+              <label class="sem-opt"><input type="radio" name="shift" value="1" data-start="1" data-end="66" data-name="Shift 1" /><span><i class="sh-txt">Shift 1<small>001 - 066</small></i></span></label>
+              <label class="sem-opt"><input type="radio" name="shift" value="2" data-start="67" data-end="133" data-name="Shift 2" /><span><i class="sh-txt">Shift 2<small>067 - 133</small></i></span></label>
+              <label class="sem-opt"><input type="radio" name="shift" value="3" data-start="1" data-end="133" data-name="Both Shifts" checked /><span><i class="sh-txt">Both Shifts<small>001 - 133</small></i></span></label>
+            </div>
+          </div>
+
+          <div class="session-row-2">
+            <div>
+              <label class="field-label" for="subject-input">Subject Name</label>
+              <input id="subject-input" type="text" class="field" value="C++" placeholder="Enter subject name" autocomplete="off" />
+            </div>
+            <div>
+              <label class="field-label" for="time-input">Time</label>
+              <div class="time-row">
+                <input id="time-input" type="time" class="field" />
+                <button type="button" onclick="setNow()" class="btn btn-primary">Now</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Period (Auto Detected From Time)</span>
+            <div id="period-badge" class="period-badge off">
+              <div>
+                <div id="period-name" class="p-name">--</div>
+                <div id="period-time" class="p-time">--</div>
+              </div>
+              <div id="period-status" class="period-status-pill">Standby</div>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Timetable</span>
+            <div id="tt-row" class="tt-row"></div>
+          </div>
+
+          <p class="date-line">
+            Date: <strong id="current-date"></strong>
+          </p>
+        </div>
+
+        <div id="sec-overview" class="stats-grid">
+          <div class="panel stat total">
+            <p class="label">Total</p>
+            <p id="stat-total" class="value">133</p>
+          </div>
+          <div class="panel stat present">
+            <p class="label">Present</p>
+            <p id="stat-present" class="value">0</p>
+          </div>
+          <div class="panel stat absent">
+            <p class="label">Absent</p>
+            <p id="stat-absent" class="value">130</p>
+          </div>
+          <div class="panel stat blocked">
+            <p class="label">Dropouts</p>
+            <p id="stat-blocked" class="value">3</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="section-heading">Attendance Overview</p>
+          <div class="ov-grid">
+            <div class="ring-wrap">
+              <svg width="140" height="140" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="52" />
+                <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="ring-txt"><b id="ring-pct">0%</b><small>Present</small></div>
+            </div>
+            <div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Present</span><span id="bar-p-txt">0</span></div>
+                <div class="bar-track"><div class="bar-fill p-bar" id="bar-p"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Absent</span><span id="bar-a-txt">0</span></div>
+                <div class="bar-track"><div class="bar-fill a-bar" id="bar-a"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Dropouts</span><span id="bar-b-txt">0</span></div>
+                <div class="bar-track"><div class="bar-fill d-bar" id="bar-b"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel quick-bar">
+          <div class="section-heading">Quick Actions</div>
+          <div class="quick-btns">
+            <button type="button" onclick="markAll(true)" class="btn btn-primary">Mark All Present</button>
+            <button type="button" onclick="markAll(false)" class="btn btn-maroon">Reset / Clear All</button>
+          </div>
+        </div>
+
+        <div id="sec-register" class="panel">
+          <p class="section-heading" style="text-align: center;">Tap Roll Number to Toggle</p>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background: var(--primary);"></i>Navy = Present</span>
+            <span><i class="legend-dot" style="background: var(--maroon-soft); border: 1px solid var(--maroon);"></i>Maroon = Absent</span>
+            <span><i class="legend-dot" style="background: var(--bg); border: 1px dashed var(--text-secondary);"></i>Muted = Dropouts</span>
+          </div>
+          <div id="buttons-grid" class="buttons-grid"></div>
+        </div>
+
+        <div id="sec-report">
+          <p class="section-heading" style="text-align: center; margin-bottom: 10px;">
+            Image Preview (Swipe Sideways on Phone)
+          </p>
+          <div id="report-scroll">
+            <div id="report-export-area">
+              <div class="rep-head">
+                <div class="rep-head-left">
+                  <div id="rep-logo" class="rep-logo"></div>
+                  <div>
+                    <div class="rep-brand">GPT ATTENDANCE</div>
+                    <div class="rep-college">Government Polytechnic College, Masab Tank</div>
+                  </div>
+                </div>
+
+                <div class="rep-head-center">
+                  <div id="rep-subject" class="rep-subject">C++</div>
+                  <div class="rep-center-row">
+                    <span id="rep-period" class="rep-period-badge">Period --</span>
+                    <span id="rep-time" class="rep-time-badge">--</span>
+                  </div>
+                </div>
+
+                <div class="rep-head-right">
+                  <div class="rep-tags">
+                    <div id="rep-sem" class="rep-tag rep-sem">Sem 4</div>
+                    <div id="rep-shift" class="rep-tag rep-shift">Both Shifts (001 - 133)</div>
+                  </div>
+                  <div class="rep-meta">
+                    Date: <span id="rep-date"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rep-cols">
+                <div class="rep-col-present">
+                  <table class="rtable">
+                    <thead><tr><th id="th-present" class="th-present" colspan="8">Presentees (0)</th></tr></thead>
+                  </table>
+                  <div id="report-present-list"></div>
+                </div>
+
+                <div class="rep-col-absent">
+                  <table class="rtable">
+                    <thead><tr><th id="th-absent" class="th-absent" colspan="8">Absentees (130)</th></tr></thead>
+                  </table>
+                  <div id="report-absent-list"></div>
+                </div>
+
+                <div class="rep-col-blocked">
+                  <table class="rtable">
+                    <thead><tr><th class="th-dropouts">Dropouts</th></tr></thead>
+                  </table>
+                  <div id="report-blocked-list"></div>
+                </div>
+              </div>
+
+              <div class="rep-footer-summary">
+                <div class="rep-big-ring-wrap" aria-label="Attendance percentage circle">
+                  <svg width="124" height="124" viewBox="0 0 124 124" aria-hidden="true">
+                    <circle class="rep-big-ring-bg" cx="62" cy="62" r="51" />
+                    <circle class="rep-big-ring-fg" id="rep-big-ring-fg" cx="62" cy="62" r="51" />
+                  </svg>
+                  <div class="rep-big-ring-txt">
+                    <span class="rep-big-ring-pct" id="rep-big-ring-pct">0%</span>
+                    <span class="rep-big-ring-sub">PRESENT</span>
+                  </div>
+                </div>
+
+                <div class="rep-summary-mid">
+                  <div class="rep-summary-title">Attendance Summary &amp; Breakdown</div>
+                  <div class="rep-mini-stats">
+                    <div class="rep-mini-card">
+                      <div class="m-lbl">Total</div>
+                      <div class="m-val" id="rep-sum-total">133</div>
+                    </div>
+                    <div class="rep-mini-card m-pres">
+                      <div class="m-lbl">Present</div>
+                      <div class="m-val" id="rep-sum-present">0</div>
+                    </div>
+                    <div class="rep-mini-card m-abs">
+                      <div class="m-lbl">Absent</div>
+                      <div class="m-val" id="rep-sum-absent">130</div>
+                    </div>
+                    <div class="rep-mini-card">
+                      <div class="m-lbl">Dropouts</div>
+                      <div class="m-val" id="rep-sum-blocked">3</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rep-details-box">
+                  <div class="rep-details-row">
+                    <span class="rep-details-k">Department</span>
+                    <span class="rep-details-v">CSE (Masab Tank)</span>
+                  </div>
+                  <div class="rep-details-row">
+                    <span class="rep-details-k">Semester</span>
+                    <span class="rep-details-v" id="rep-det-sem">Sem 4</span>
+                  </div>
+                  <div class="rep-details-row">
+                    <span class="rep-details-k">Shift / Pins</span>
+                    <span class="rep-details-v" id="rep-det-shift">Both Shifts (001 - 133)</span>
+                  </div>
+                  <div class="rep-details-row">
+                    <span class="rep-details-k">Period &amp; Time</span>
+                    <span class="rep-details-v" id="rep-det-pt">--</span>
+                  </div>
+                  <div class="rep-details-row">
+                    <span class="rep-details-k">Date</span>
+                    <span class="rep-details-v" id="rep-det-date"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const BUILTIN_SEM = 'Sem 4';
+
+    function toggleSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('open', open);
+      document.getElementById('sidebar-backdrop').classList.toggle('open', open);
+    }
+
+    function setActiveNav(el) {
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+      if (window.innerWidth < 960) toggleSidebar(false);
+    }
+
+    function logoSVG(size) {
+      return `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="GPT Attendance logo">
+        <path d="M50 4 L90 18 V50 C90 74 72 90 50 96 C28 90 10 74 10 50 V18 Z"
+              fill="#263D60" stroke="#E8EEF5" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M13 20 L50 8 L87 20 V36 H13 Z" fill="#6E1D2B"/>
+        <text x="50" y="31" text-anchor="middle" font-family="Inter, Arial, sans-serif"
+              font-size="20" font-weight="800" letter-spacing="2" fill="#FFFFFF">GPT</text>
+        <circle cx="50" cy="63" r="20" fill="#FFFFFF"/>
+        <circle cx="50" cy="63" r="20" fill="none" stroke="#263D60" stroke-width="2.5"/>
+        <path d="M40 63 L47 70 L61 55" fill="none" stroke="#263D60" stroke-width="6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+    document.getElementById('hdr-logo').innerHTML = logoSVG(42);
+    document.getElementById('rep-logo').innerHTML = logoSVG(44);
+
+    const TOTAL_STUDENTS = 133;
+    const BLOCKED_PINS = [31, 49, 59];
+    const blockedSet = new Set(BLOCKED_PINS);
+    const presentSet = new Set();
+    const TABLE_COLS = 8;
+
+    let rangeStart = 1;
+    let rangeEnd = TOTAL_STUDENTS;
+    let shiftName = 'Both Shifts';
+
+    const SCHEDULE = [
+      { label: '1',     name: 'Period 1',    start: '09:30', end: '10:20', type: 'class' },
+      { label: '2',     name: 'Period 2',    start: '10:20', end: '11:10', type: 'class' },
+      { label: '3',     name: 'Period 3',    start: '11:10', end: '12:00', type: 'class' },
+      { label: '4',     name: 'Period 4',    start: '12:00', end: '12:50', type: 'class' },
+      { label: 'Break', name: 'Lunch Break', start: '12:50', end: '13:30', type: 'break' },
+      { label: '5',     name: 'Period 5',    start: '13:30', end: '14:20', type: 'class' },
+      { label: '6',     name: 'Period 6',    start: '14:20', end: '15:10', type: 'class' },
+      { label: '7',     name: 'Period 7',    start: '15:10', end: '16:00', type: 'class' }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const pad3 = n => String(n).padStart(3, '0');
+    const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    function fmt12(s) {
+      let [h, m] = s.split(':').map(Number);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
+    }
+    const short12 = s => fmt12(s).replace(' AM', '').replace(' PM', '');
+
+    const dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('current-date').textContent = dateStr;
+    $('rep-date').textContent = dateStr;
+    $('rep-det-date').textContent = dateStr;
+
+    function buildTimetable() {
+      $('tt-row').innerHTML = SCHEDULE.map((p, i) =>
+        '<div class="tt-chip ' + (p.type === 'break' ? 'break' : '') + '" data-i="' + i + '">' +
+          '<div class="n">' + p.label + '</div>' +
+          '<div class="t">' + short12(p.start) + '-' + short12(p.end) + '</div>' +
+        '</div>').join('');
+    }
+
+    function updatePeriod() {
+      const val = $('time-input').value;
+      let idx = -1;
+      if (val) {
+        const t = toMin(val);
+        idx = SCHEDULE.findIndex(p => t >= toMin(p.start) && t < toMin(p.end));
+      }
+      document.querySelectorAll('.tt-chip').forEach((c, i) => c.classList.toggle('active', i === idx));
+      const badge = $('period-badge');
+      badge.classList.remove('live', 'break', 'off');
+      let repTxt;
+      if (idx >= 0) {
+        const p = SCHEDULE[idx];
+        $('period-name').textContent = p.name;
+        $('period-time').textContent = fmt12(p.start) + ' - ' + fmt12(p.end);
+        badge.classList.add(p.type === 'break' ? 'break' : 'live');
+        $('period-status').textContent = p.type === 'break' ? 'Break' : 'Active';
+        repTxt = p.name;
+      } else {
+        $('period-name').textContent = val ? 'Outside Class Hours' : '--';
+        $('period-time').textContent = val ? 'No period scheduled at this time' : 'Select a time';
+        badge.classList.add('off');
+        $('period-status').textContent = 'Off Hours';
+        repTxt = 'Outside hours';
+      }
+      const timeFormatted = val ? fmt12(val) : '--';
+      $('rep-period').textContent = repTxt;
+      $('rep-time').textContent = timeFormatted;
+      $('rep-det-pt').textContent = repTxt + ' • ' + timeFormatted;
+    }
+
+    function setNow() {
+      const d = new Date();
+      $('time-input').value = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      updatePeriod();
+    }
+
+    function buildGrid() {
+      let html = '';
+      for (let n = rangeStart; n <= rangeEnd; n++) {
+        const cls = blockedSet.has(n) ? 'blocked' : (presentSet.has(n) ? 'present' : 'absent');
+        html += '<button type="button" class="roll ' + cls + '" data-pin="' + n + '">' + pad3(n) + '</button>';
+      }
+      $('buttons-grid').innerHTML = html;
+    }
+
+    $('buttons-grid').addEventListener('click', function (e) {
+      const b = e.target.closest('.roll');
+      if (!b) return;
+      const n = Number(b.dataset.pin);
+      if (blockedSet.has(n)) return;
+      if (presentSet.has(n)) presentSet.delete(n); else presentSet.add(n);
+      b.classList.toggle('present', presentSet.has(n));
+      b.classList.toggle('absent', !presentSet.has(n));
+      render();
+    });
+
+    function markAll(present) {
+      if (present) {
+        for (let n = rangeStart; n <= rangeEnd; n++) if (!blockedSet.has(n)) presentSet.add(n);
+      } else {
+        presentSet.clear();
+      }
+      document.querySelectorAll('.roll').forEach(function (b) {
+        const n = Number(b.dataset.pin);
+        if (blockedSet.has(n)) return;
+        b.classList.toggle('present', presentSet.has(n));
+        b.classList.toggle('absent', !presentSet.has(n));
+      });
+      render();
+    }
+
+    function makeTable(pins, cls, cols) {
+      let rows = '';
+      for (let i = 0; i < pins.length; i += cols) {
+        const chunk = pins.slice(i, i + cols);
+        let tds = chunk.map(p => '<td class="' + cls + '">' + pad3(p) + '</td>').join('');
+        for (let k = chunk.length; k < cols; k++) tds += '<td class="td-empty">&nbsp;</td>';
+        rows += '<tr>' + tds + '</tr>';
+      }
+      if (!rows) rows = '<tr><td class="td-empty" colspan="' + cols + '">-</td></tr>';
+      return '<table class="rtable"><tbody>' + rows + '</tbody></table>';
+    }
+
+    const BIG_RING_CIRCUMFERENCE = 2 * Math.PI * 51;
+
+    function render() {
+      const all = [];
+      for (let n = rangeStart; n <= rangeEnd; n++) all.push(n);
+      const blocked = all.filter(n => blockedSet.has(n));
+      const selectable = all.filter(n => !blockedSet.has(n));
+      const present = selectable.filter(n => presentSet.has(n));
+      const absent = selectable.filter(n => !presentSet.has(n));
+      const total = all.length;
+
+      $('stat-total').textContent = total;
+      $('stat-present').textContent = present.length;
+      $('stat-absent').textContent = absent.length;
+      $('stat-blocked').textContent = blocked.length;
+
+      const pct = selectable.length ? Math.round(present.length / selectable.length * 100) : 0;
+      $('ring-fg').style.strokeDashoffset = 326.73 * (1 - pct / 100);
+      $('ring-pct').textContent = pct + '%';
+
+      $('rep-big-ring-fg').style.strokeDasharray = BIG_RING_CIRCUMFERENCE.toFixed(2);
+      $('rep-big-ring-fg').style.strokeDashoffset = (BIG_RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(2);
+      $('rep-big-ring-pct').textContent = pct + '%';
+
+      $('rep-sum-total').textContent = total;
+      $('rep-sum-present').textContent = present.length;
+      $('rep-sum-absent').textContent = absent.length;
+      $('rep-sum-blocked').textContent = blocked.length;
+
+      const w = v => (total ? (v / total * 100) : 0) + '%';
+      $('bar-p').style.width = w(present.length);
+      $('bar-a').style.width = w(absent.length);
+      $('bar-b').style.width = w(blocked.length);
+      $('bar-p-txt').textContent = present.length;
+      $('bar-a-txt').textContent = absent.length;
+      $('bar-b-txt').textContent = blocked.length;
+
+      $('th-present').textContent = 'Presentees (' + present.length + ')';
+      $('th-absent').textContent = 'Absentees (' + absent.length + ')';
+      $('report-present-list').innerHTML = makeTable(present, 'td-present', TABLE_COLS);
+      $('report-absent-list').innerHTML = makeTable(absent, 'td-absent', TABLE_COLS);
+      $('report-blocked-list').innerHTML = makeTable(blocked, 'td-blocked', 1);
+    }
+
+    function updateShiftLabels() {
+      const rangeText = rangeStart + ' - ' + rangeEnd;
+      const fullLabel = shiftName + ' (' + pad3(rangeStart) + ' - ' + pad3(rangeEnd) + ')';
+      $('hdr-range').textContent = rangeText;
+      $('mob-range').textContent = rangeText;
+      $('top-shift-pill').textContent = fullLabel;
+      $('rep-shift').textContent = fullLabel;
+      $('rep-det-shift').textContent = fullLabel;
+    }
+
+    document.querySelectorAll('input[name="shift"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        rangeStart = Number(r.dataset.start);
+        rangeEnd = Number(r.dataset.end);
+        shiftName = r.dataset.name;
+        updateShiftLabels();
+        buildGrid();
+        render();
+      });
+    });
+
+    $('subject-input').addEventListener('input', function (e) {
+      $('rep-subject').textContent = e.target.value.trim() || 'Subject';
+    });
+    $('time-input').addEventListener('input', updatePeriod);
+    $('time-input').addEventListener('change', updatePeriod);
+
+    function downloadReportImage() {
+      const canvas = document.createElement('canvas');
+      const W = 980;
+
+      const all = [];
+      for (let n = rangeStart; n <= rangeEnd; n++) all.push(n);
+      const blocked = all.filter(n => blockedSet.has(n));
+      const selectable = all.filter(n => !blockedSet.has(n));
+      const present = selectable.filter(n => presentSet.has(n));
+      const absent = selectable.filter(n => !presentSet.has(n));
+      const total = all.length;
+      const pct = selectable.length ? Math.round((present.length / selectable.length) * 100) : 0;
+
+      const pRows = Math.max(1, Math.ceil(present.length / TABLE_COLS));
+      const aRows = Math.max(1, Math.ceil(absent.length / TABLE_COLS));
+      const bRows = Math.max(1, blocked.length);
+      const maxRows = Math.max(pRows, aRows, bRows);
+
+      const rowH = 44;
+      const headH = 92;
+      const tblHeadH = 38;
+      const footerH = 158;
+      const pad = 16;
+      const H = headH + pad + tblHeadH + (maxRows * rowH) + 16 + footerH + pad;
+
+      canvas.width = W * 2;
+      canvas.height = H * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#1E2D45';
+      ctx.fillRect(0, 0, W, headH);
+      ctx.fillStyle = '#6E1D2B';
+      ctx.fillRect(0, headH - 3, W, 3);
+
+      ctx.fillStyle = '#E8EEF5';
+      ctx.font = '800 10px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('GPT ATTENDANCE', 20, 34);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 13px sans-serif';
+      ctx.fillText('Government Polytechnic College,', 20, 54);
+      ctx.fillText('Masab Tank', 20, 71);
+
+      const subject = ($('subject-input').value.trim() || 'Subject').toUpperCase();
+      const periodTxt = $('rep-period').textContent || 'Period --';
+      const timeTxt = $('rep-time').textContent || '--';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px sans-serif';
+      ctx.fillText(subject, W / 2, 42);
+
+      ctx.font = '700 12px sans-serif';
+      ctx.fillStyle = '#6E1D2B';
+      ctx.fillRect(W / 2 - 110, 54, 102, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(periodTxt, W / 2 - 59, 70);
+
+      ctx.fillStyle = '#263D60';
+      ctx.fillRect(W / 2 + 8, 54, 102, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(timeTxt, W / 2 + 59, 70);
+
+      const sem = BUILTIN_SEM;
+      const shiftFull = shiftName + ' (' + pad3(rangeStart) + ' - ' + pad3(rangeEnd) + ')';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 12px sans-serif';
+      ctx.fillText(sem + '  |  ' + shiftFull, W - 20, 42);
+      ctx.fillStyle = '#E8EEF5';
+      ctx.font = '500 11.5px sans-serif';
+      ctx.fillText('Date: ' + dateStr, W - 20, 66);
+
+      function drawTable(x, y, colW, cols, title, headerBg, cellBg, textCol, list) {
+        ctx.fillStyle = headerBg;
+        ctx.fillRect(x, y, colW * cols, tblHeadH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x + (colW * cols) / 2, y + 24);
+
+        const rows = Math.max(1, Math.ceil(list.length / cols));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const cx = x + c * colW;
+            const cy = y + tblHeadH + r * rowH;
+            const hasVal = idx < list.length;
+            ctx.fillStyle = hasVal ? cellBg : '#FFFFFF';
+            ctx.fillRect(cx, cy, colW, rowH);
+            ctx.strokeStyle = '#DCE3EB';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx, cy, colW, rowH);
+            if (hasVal) {
+              ctx.fillStyle = textCol;
+              ctx.font = '800 19px monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText(pad3(list[idx]), cx + colW / 2, cy + 28);
+            }
+          }
+        }
+      }
+
+      const ty = headH + pad;
+      const pColW = 52;
+      const aColW = 52;
+      const dColW = 92;
+      drawTable(16, ty, pColW, TABLE_COLS, 'PRESENTEES (' + present.length + ')', '#263D60', '#E8EEF5', '#1E2D45', present);
+      drawTable(16 + pColW * TABLE_COLS + 12, ty, aColW, TABLE_COLS, 'ABSENTEES (' + absent.length + ')', '#6E1D2B', '#F7ECEE', '#4E121D', absent);
+      drawTable(16 + pColW * TABLE_COLS + 12 + aColW * TABLE_COLS + 12, ty, dColW, 1, 'DROPOUTS', '#1E2D45', '#F2F5F9', '#748094', blocked);
+
+      const fy = ty + tblHeadH + maxRows * rowH + 16;
+      ctx.fillStyle = '#1E2D45';
+      ctx.fillRect(16, fy, W - 32, footerH);
+      ctx.fillStyle = '#6E1D2B';
+      ctx.fillRect(16, fy, W - 32, 4);
+
+      const rx = 98, ry = fy + footerH / 2 + 2, radius = 50;
+      ctx.beginPath();
+      ctx.arc(rx, ry, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(232,238,245,0.2)';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      if (pct > 0) {
+        ctx.beginPath();
+        ctx.arc(rx, ry, radius, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * pct) / 100);
+        ctx.strokeStyle = '#E07A8C';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(pct + '%', rx, ry + 5);
+      ctx.fillStyle = '#E8EEF5';
+      ctx.font = '700 9px sans-serif';
+      ctx.fillText('PRESENT', rx, ry + 20);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#E8EEF5';
+      ctx.font = '800 12px sans-serif';
+      ctx.fillText('ATTENDANCE SUMMARY & BREAKDOWN', 180, fy + 44);
+
+      const stats = [
+        { lbl: 'TOTAL', val: total, bg: 'rgba(255,255,255,0.08)' },
+        { lbl: 'PRESENT', val: present.length, bg: '#263D60' },
+        { lbl: 'ABSENT', val: absent.length, bg: '#6E1D2B' },
+        { lbl: 'DROPOUTS', val: blocked.length, bg: 'rgba(255,255,255,0.08)' }
+      ];
+      stats.forEach((s, i) => {
+        const sx = 180 + i * 114;
+        const sy = fy + 62;
+        ctx.fillStyle = s.bg;
+        ctx.fillRect(sx, sy, 104, 62);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#E8EEF5';
+        ctx.font = '700 10px sans-serif';
+        ctx.fillText(s.lbl, sx + 52, sy + 22);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 22px sans-serif';
+        ctx.fillText(String(s.val), sx + 52, sy + 48);
+      });
+
+      const dx = 656, dy = fy + 26;
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(dx, dy, 290, 106);
+      const details = [
+        ['Department', 'CSE (Masab Tank)'],
+        ['Semester', sem],
+        ['Shift / Pins', shiftFull],
+        ['Period & Time', periodTxt + ' • ' + timeTxt],
+        ['Date', dateStr]
+      ];
+      details.forEach((row, i) => {
+        const ry2 = dy + 22 + i * 19;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '600 11px sans-serif';
+        ctx.fillText(row[0], dx + 10, ry2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 11px sans-serif';
+        ctx.fillText(row[1], dx + 280, ry2);
+      });
+
+      const sub = ($('subject-input').value.trim() || 'Subject').replace(/[^\w\-]+/g, '_');
+      const semSlug = sem.replace(/\s+/g, '');
+      const d = new Date();
+      const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const fileName = 'GPT_Attendance_' + sub + '_' + semSlug + '_' + stamp + '.png';
+
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        setTimeout(function () {
+          a.click();
+          setTimeout(function () {
+            a.remove();
+            URL.revokeObjectURL(url);
+          }, 1500);
+        }, 50);
+      }, 'image/png');
+    }
+
+    buildTimetable();
+    buildGrid();
+    setNow();
+    updateShiftLabels();
+    $('rep-sem').textContent = BUILTIN_SEM;
+    $('rep-det-sem').textContent = BUILTIN_SEM;
+    $('rep-subject').textContent = $('subject-input').value.trim() || 'Subject';
+    render();
+  </script>
+</body>
+</html>
